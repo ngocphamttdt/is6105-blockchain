@@ -14,12 +14,39 @@ Cả nhóm chạy cùng một notebook, cùng version thư viện (`requirements
    - Internet: **On**
    - Accelerator: **None**. B5 LSTM phải chạy CPU mới tái lập được; notebook cũng tự ép CPU.
    - Persistence: **Files only**
-3. **Sửa ô thông số đầu tiên:** `BRANCH` (branch cần chạy) và `MODELS` nếu chỉ muốn chạy vài mô hình.
+3. **Sửa ô thông số đầu tiên:** `BRANCH` và `BASELINES` (xem mục dưới).
 4. **Chạy thử:** để `SMOKE = True`, bấm **Run All**. Mỗi mô hình chỉ chạy 1/10 số fold. Ở bước kiểm, FAIL ở mục "giai đoạn test" là bình thường khi chạy thử.
 5. **Chạy thật:** đặt `SMOKE = False`, bấm **Save Version → Save & Run All (Commit)**. Kaggle chạy nền, tối đa 12 giờ, tắt trình duyệt cũng không sao.
-6. **Lấy kết quả:** mở version vừa chạy, vào tab **Output**, tải `results_kaggle.zip`.
+6. **Lấy kết quả:** mở version vừa chạy, vào tab **Output**, tải `results_<baseline>.zip`.
 
-## Trong `results_kaggle.zip`
+## Mỗi người chạy baseline mình phụ trách
+
+Trong ô thông số đầu tiên, đặt `BASELINES` là baseline của mình. Mọi người dùng **cùng `BRANCH`**.
+
+| `BASELINES` | Notebook chạy |
+|---|---|
+| `["B1"]` | `b0rev`, `b1`, `b1fs`, `b1t` |
+| `["B2"]` | `b0rev`, `b2`, `b2t` |
+| `["B3"]` | `b0rev`, `b3`, `b3t` |
+| `["B4"]` | `b0rev`, `b4`, `b4t` |
+| `["B5"]` | `b0rev`, `b5` |
+
+- Danh sách tự lấy theo trường `baseline:` trong `pipeline/configs/models/*.yaml`. Thêm config mới thì notebook tự chạy luôn.
+- `b0rev` luôn được chạy kèm, vì đây là mốc bắt buộc để kiểm. Luật này chỉ mất vài giây.
+- Muốn bỏ một mã thì thêm vào `EXCLUDE`, ví dụ `EXCLUDE = ["b4t"]`.
+- Output là `results_B1.zip`, `results_B2.zip`, …
+
+**Ghép kết quả của cả nhóm:**
+
+1. Mở `versions.txt` trong từng zip: **commit và version thư viện phải giống nhau**.
+2. Giải nén mọi zip, chép hết `predictions/*.csv` vào chung một thư mục, ví dụ `merged/predictions/`.
+3. File `b0rev_*.csv` của mọi người phải giống hệt nhau. Nếu khác nhau thì môi trường đang không giống nhau.
+4. Kiểm cả nhóm một lần:
+   ```bash
+   python pipeline/src/check_framework.py --results merged
+   ```
+
+## Trong `results_<baseline>.zip`
 
 | Đường dẫn | Nội dung |
 |---|---|

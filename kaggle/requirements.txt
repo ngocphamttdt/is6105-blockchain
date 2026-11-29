@@ -1,5 +1,8 @@
-# Version cố định cho cả nhóm khi chạy trên Kaggle. Lấy từ môi trường đã tạo ra kết quả hiện có trong repo
-# (Python 3.13). Đổi version nào thì cả nhóm phải chạy lại, vì B4 (xgboost) và B5 (torch) cho kết quả khác giữa các version.
+# Môi trường chuẩn của nhóm. Lấy từ máy đã tạo ra các kết quả hiện có trong repo.
+# Notebook Kaggle cài đúng các version này (kể cả Python và torch) bằng uv, rồi chạy kaggle/check_env.py để kiểm.
+# Đổi version nào thì cả nhóm phải chạy lại, vì B4 (xgboost) và B5 (torch) cho kết quả khác giữa các version.
+#
+# python==3.13.11   (dòng này check_env.py đọc; pip bỏ qua vì là comment)
 numpy==2.4.4
 pandas==3.0.3
 scikit-learn==1.9.0
@@ -7,5 +10,4 @@ scipy==1.17.0
 xgboost==3.2.0
 pyyaml==6.0.3
 matplotlib==3.10.8
-# torch: dùng bản có sẵn của Kaggle (cài lại rất nặng). Notebook ghi version torch vào env.txt.
-# Version dùng cho kết quả hiện có trong repo: torch==2.7.1
+torch==2.7.1        # bản CPU: notebook cài từ https://download.pytorch.org/whl/cpu

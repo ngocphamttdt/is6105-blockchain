@@ -1,11 +1,14 @@
 # Chạy baseline B0–B5 trên Kaggle
 
-Cả nhóm chạy cùng một notebook, cùng version thư viện (`requirements.txt`) và cùng commit, nên kết quả so được với nhau.
+Cả nhóm chạy cùng một notebook, cùng môi trường và cùng commit, nên kết quả so được với nhau.
+
+**Môi trường chuẩn:** notebook không dùng Python và thư viện có sẵn của Kaggle. Nó dùng `uv` dựng một môi trường riêng giống hệt máy đã tạo ra kết quả hiện có: **Python 3.13.11**, **torch 2.7.1 bản CPU** và đúng các version trong `requirements.txt`. Sau đó `check_env.py` kiểm lại; lệch version nào là notebook dừng trước khi chạy mô hình.
 
 | File | Nội dung |
 |---|---|
 | `run_baselines_kaggle.ipynb` | Notebook chạy B0–B5 + b1t, rồi kiểm kết quả theo evaluation framework |
-| `requirements.txt` | Version cố định của numpy, pandas, scikit-learn, scipy, xgboost, pyyaml, matplotlib |
+| `requirements.txt` | Môi trường chuẩn: version Python (dòng `# python==`) và mọi thư viện, kể cả torch |
+| `check_env.py` | Kiểm môi trường đang chạy có khớp `requirements.txt` không. Chạy được cả trên máy cá nhân: `python kaggle/check_env.py` |
 
 ## Các bước
 
@@ -50,15 +53,17 @@ Trong ô thông số đầu tiên, đặt `BASELINES` là baseline của mình. 
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `versions.txt` | Python, version các thư viện, số CPU, commit đã chạy |
+| `versions.txt` | Bảng kiểm môi trường (Python, từng thư viện), máy, số CPU, branch và commit đã chạy |
 | `env_pip_freeze.txt` | Toàn bộ thư viện của môi trường |
 | `predictions/{mã}_{config}.csv` | Dự báo, cùng định dạng với `pipeline/results/predictions/` |
 | `tables/` | Bảng E1: Δ, theo năm, so với luật đảo chiều |
 | `framework_check/checks.csv` | Kết quả kiểm theo evaluation framework (PASS / WARN / FAIL) |
+| `logs/{mã}.txt`, `progress.csv` | Log và số phút chạy của từng mô hình |
 | `b1t/` | Output của `b1t_tuning.py` |
 
 ## Quy ước
 
 - Đổi version trong `requirements.txt` thì **cả nhóm chạy lại**, vì B4 (xgboost) và B5 (torch) cho kết quả khác giữa các version.
 - Khi báo cáo một số liệu, ghi kèm commit trong `versions.txt`.
-- Torch dùng bản có sẵn của Kaggle. Version thực tế ghi trong `versions.txt`.
+- Chạy trên máy cá nhân thì chạy `python kaggle/check_env.py` trước. Phải ra "Môi trường khớp" thì kết quả mới so được với kết quả trên Kaggle.
+- Kaggle dùng CPU x86_64, máy cá nhân có thể là ARM (Mac M-series). Cùng version nhưng khác kiến trúc CPU vẫn có thể làm số thực lệch ở chữ số rất nhỏ, nhất là B4 và B5. Vì vậy số liệu chính thức nên lấy từ Kaggle.

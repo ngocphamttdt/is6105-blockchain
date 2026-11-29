@@ -1,0 +1,49 @@
+# Evaluation framework: các thông số mà pipeline/src/check_framework.py dùng để kiểm baseline.
+# Mô tả đầy đủ: docs/evaluation_framework_section.md. Mỗi khối ghi mục tương ứng (§1–§6).
+# Sửa file này = đổi framework. Chỉ sửa khi cả nhóm đã thống nhất, và ghi lại lý do.
+
+# §2, §3 – configs/walkforward.yaml phải có đúng các giá trị này (lệch là FAIL)
+protocol:
+  train_days: 730          # cửa sổ train trượt
+  test_days: 30
+  step_days: 30
+  gap_days: 1              # bỏ ngày train cuối vì nhãn của nó dùng giá ngày test đầu
+  test_start: "2020-01-01"
+  test_end: "2026-08-31"
+  inner_splits: 5          # TimeSeriesSplit trong cửa sổ train để tune
+  retune_every: 6          # tune lại mỗi 6 fold
+
+# §2 – mọi file dự báo phải phủ đúng giai đoạn test này (lệch là FAIL)
+test_period:
+  n_days: 2434
+  first_day: "2020-01-01"
+  last_day: "2026-08-30"   # ngày cuối có nhãn (cần close ngày 31/08)
+  n_folds: 82              # 82 fold / tune lại mỗi 6 fold = 14 lần tune (lệch là WARN)
+
+# §1 – các cấu hình đặc trưng phải có file dự báo results/predictions/{mã}_{config}.csv (thiếu là WARN)
+feature_configs: [ohlcv, ohlcv_onchain]
+
+# §3 – quy ước config trong configs/models/ (sai là FAIL)
+naming:
+  baselines: [B0, B1, B2, B3, B4, B5]
+  tuning_levels: [none, original_grid, retuned]   # hậu tố "t" của mã <=> retuned
+  forbidden_in_name: "_"                          # file dự báo tách {mã}_{config} theo "_" đầu tiên
+
+# §3 – tái lập được
+reproducibility:
+  stochastic_classes: [random_forest, xgboost]    # các class này phải có random_state trong params (thiếu là FAIL)
+  min_seeds: 3                                    # mô hình chạy nhiều seed (B5): ít hơn là WARN
+
+# §3 – class không có trong REGISTRY của models.py nhưng có runner riêng (không tính là lỗi)
+special_runners:
+  logreg_elasticnet: b1t_tuning.py
+
+# §5 – mốc so sánh: mọi mô hình phải có cùng ngày test với mốc này (khác là FAIL)
+reference_model: b0rev     # luật Đảo chiều, mốc khó vượt nhất
+
+# §4 – phát hiện mô hình đoán lệch một phía (không áp dụng cho B0)
+one_sided_threshold: 0.90  # đoán cùng một hướng ở > 90% số ngày là WARN
+
+# §6 – cổng baseline G2 (giống gate.py): chạm đầu/cuối lưới ở > 50% số lần tune là FAIL
+# Lưới chỉ có 2 giá trị thì không kiểm được biên: WARN
+edge_share: 0.50

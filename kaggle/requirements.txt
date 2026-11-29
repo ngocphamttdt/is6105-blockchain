@@ -1,0 +1,11 @@
+# Version cố định cho cả nhóm khi chạy trên Kaggle. Lấy từ môi trường đã tạo ra kết quả hiện có trong repo
+# (Python 3.13). Đổi version nào thì cả nhóm phải chạy lại, vì B4 (xgboost) và B5 (torch) cho kết quả khác giữa các version.
+numpy==2.4.4
+pandas==3.0.3
+scikit-learn==1.9.0
+scipy==1.17.0
+xgboost==3.2.0
+pyyaml==6.0.3
+matplotlib==3.10.8
+# torch: dùng bản có sẵn của Kaggle (cài lại rất nặng). Notebook ghi version torch vào env.txt.
+# Version dùng cho kết quả hiện có trong repo: torch==2.7.1

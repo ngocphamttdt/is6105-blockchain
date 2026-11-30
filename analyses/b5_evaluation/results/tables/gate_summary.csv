@@ -1,0 +1,5 @@
+feature_set,config,n_tunes,n_beats_prior,G1,edge_hits,G2,pass_gate,inner_logloss_mean,inner_logloss_prior_mean,inner_da_mean,mean_best_epoch,choices
+v1_no_flows,ohlcv,14,12,True,lookback 12/14; hidden_size 2/14; lr 12/14,False,False,0.6919698580476761,0.6949793083276415,0.5260920897284534,8.042857142857143,"lookback: 3x4, 5x2, 10x8; hidden_size: 4x2, 8x12; lr: 0.0003x9, 0.0006x2, 0.001x3"
+v1_no_flows,ohlcv_onchain,14,12,True,lookback 11/14; hidden_size 5/14; lr 9/14,False,False,0.6921533369145062,0.6949793083276415,0.5198347107438016,9.728571428571428,"lookback: 3x6, 5x3, 10x5; hidden_size: 4x5, 8x9; lr: 0.0003x5, 0.0006x5, 0.001x4"
+v2_no_flows,ohlcv_onchain,14,11,True,lookback 9/14; hidden_size 1/14; lr 9/14,False,False,0.6938300760881352,0.6949793083276415,0.5081463990554901,14.642857142857148,"lookback: 3x4, 5x5, 10x5; hidden_size: 8x13, 16x1; lr: 0.0003x6, 0.0006x5, 0.001x3"
+v1_with_flows,ohlcv_onchain,14,12,True,lookback 11/14; hidden_size 10/14; lr 12/14,False,False,0.6923582206131006,0.6949793083276415,0.5233766233766234,12.157142857142857,"lookback: 3x5, 5x3, 10x6; hidden_size: 4x9, 8x4, 16x1; lr: 0.0003x5, 0.0006x2, 0.001x7"

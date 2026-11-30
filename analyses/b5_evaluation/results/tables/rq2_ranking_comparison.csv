@@ -1,0 +1,5 @@
+model,rank_plus_ablation,rank_drop_ablation,rank_ig,rank_occlusion
+b5t (v1_no_flows),Activity>Valuation>Mining,Valuation>Activity>Mining,Activity>Valuation>Mining,Activity>Mining>Valuation
+b1t (pipeline),Activity>Valuation>Mining,Mining>Valuation>Activity,Valuation>Activity>Mining,
+b2t (pipeline),Mining>Valuation>Activity,Activity>Mining>Valuation,Activity>Valuation>Mining,
+b5 (pipeline),Activity>Mining>Valuation,Activity>Mining>Valuation,,

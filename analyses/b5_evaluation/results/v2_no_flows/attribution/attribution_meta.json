@@ -1,0 +1,43 @@
+{
+  "tag": "v2_no_flows",
+  "max_repro_diff": 0.0,
+  "max_completeness_err": 4.8279762268066406e-05,
+  "n_days": 2434,
+  "groups": {
+    "OHLCV": [
+      "logret_lag1",
+      "logret_lag2",
+      "logret_lag3",
+      "logret_lag4",
+      "logret_lag5",
+      "hl_range",
+      "dlog_volume",
+      "rsi_14",
+      "rv_7d",
+      "rv_30d"
+    ],
+    "Activity": [
+      "cm_AdrActCnt_logdiff7",
+      "cm_AdrActCnt_ma7_30",
+      "cm_AdrActCnt_z90",
+      "cm_TxCnt_logdiff",
+      "cm_TxCnt_ma7_30",
+      "cm_TxCnt_z90",
+      "bc_est_tx_vol_usd_logdiff7",
+      "bc_est_tx_vol_usd_ma7_30",
+      "bc_est_tx_vol_usd_z90"
+    ],
+    "Mining": [
+      "cm_HashRate_logdiff",
+      "cm_HashRate_ma7_30",
+      "cm_HashRate_z90",
+      "cm_FeeTotNtv_logdiff7",
+      "cm_FeeTotNtv_ma7_30",
+      "cm_FeeTotNtv_z90"
+    ],
+    "Valuation": [
+      "puell_multiple_ma7_30",
+      "puell_multiple_z90"
+    ]
+  }
+}

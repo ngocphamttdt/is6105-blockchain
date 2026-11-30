@@ -1,0 +1,30 @@
+# B5t LSTM (đã cải tiến và tune theo dữ liệu pre-2020) – code ở regime/model_lstm_tuned.py.
+# Khảo sát trước 2020 (fold 0 train 2017-12-31 → 2019-12-30, analyses/b5_evaluation/results/explore_pre2020_grid.csv):
+# - lookback ngắn (3–10 ngày) vượt trội lookback=30 (tránh nhiễu chuỗi dài).
+# - hidden_size nhỏ (4, 8, 16) + dropout=0.3 + weight_decay=0.1 giảm overfit rõ rệt (đặc biệt khi thêm On-chain).
+# - balanced=True (pos_weight) + prior-bias init + LayerNorm loại bỏ hiện tượng sập ngưỡng p_hat về một phía.
+# - Mọi bước chuẩn hóa (QuantileClipper + StandardScaler) chỉ fit trên cửa sổ train/fit, bỏ gap=1 trước early stopping,
+#   sau đó học lại trên 100% cửa sổ train với best_epoch.
+# - Tune mỗi 6 fold bằng TimeSeriesSplit(5, gap=1) theo tiêu chí log-loss; dự báo cuối là trung bình 3 seed.
+baseline: B5
+tuning: retuned  # none: không tune | original_grid: tune bằng grid gốc (Phụ lục C) | retuned: đã tune lại (hậu tố t)
+class: lstm_tuned
+seeds: [42, 43, 44]
+tune_seeds: [42]
+params:
+  num_layers: 1
+  max_epochs: 50
+  patience: 6
+  batch_size: 32
+  val_frac: 0.2
+  gap: 1
+  clip_q: 0.01
+  grad_clip: 1.0
+  layer_norm: true
+  dropout: 0.3
+  weight_decay: 0.1
+  balanced: true
+param_grid:
+  lookback: [3, 5, 10]
+  hidden_size: [4, 8, 16]
+  lr: [0.0003, 0.0006, 0.001]

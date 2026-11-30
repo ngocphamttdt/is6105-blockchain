@@ -29,11 +29,11 @@ Mã mô hình **không chứa dấu `_`**, vì file dự báo `{mã}_{config}.cs
 | **B2** Random Forest | | `b2` số cây × độ sâu × `min_samples_leaf` | `b2t` `min_samples_leaf` × `max_features` × `max_samples` |
 | **B3** SVM RBF | | `b3` C × gamma 3 × 3 | `b3t` C × gamma 5 × 6 (grid của Trâm) |
 | **B4** XGBoost | | `b4` learning_rate × max_depth 2 × 3 | `b4t` 3 × 4, mở xuống learning_rate 0,005 và max_depth 1 (grid của Vi trong `gate.py`). **Chưa chạy** qua pipeline |
-| **B5** LSTM | `b5` tham số cố định, 3 seed | | Chưa có `b5t` (xem dưới) |
+| **B5** LSTM | `b5` tham số cố định, 3 seed | | `b5t` lookback × hidden_size × lr (27 tổ hợp, `model_lstm_tuned.py`) |
 
 "Không tune" ở B0 nghĩa là không có grid. `b0rev` vẫn chọn chiều của luật trên cửa sổ train, nhưng đó là một phần của luật chứ không phải tuning. B5 chỉ dùng early stopping trên 20% cuối cửa sổ train.
 
-**B5 đã tune nhưng chưa có trong pipeline.** Ngọc đã tune LSTM 16 cấu hình trong `analyses/lstm_tuning/`, nhưng bằng code riêng (khác `regime/model_lstm.py`) và chỉ cho OHLCV. Muốn có `b5t` thì phải chuyển code đó vào pipeline và chạy cả hai cấu hình (cần `torch`).
+**B5t trong pipeline (`b5t.yaml`, `regime/model_lstm_tuned.py`):** Sửa rò rỉ scaler/gap trong early stopping, thêm LayerNorm + khởi tạo bias theo prior + AdamW + gradient clipping, và tune bằng `TimeSeriesSplit(5, gap 1)` theo log-loss mỗi 6 fold trên lưới chọn từ dữ liệu trước 2020 (cần `torch`). Bản khảo sát cũ cho OHLCV nằm ở `analyses/lstm_tuning/`.
 
 Ngoài ra `hybrid.py` có mô hình `b1sign`: B1 chỉ dùng một đặc trưng là dấu return hôm nay. Mô hình này không có file config riêng mà dùng `b1.yaml`.
 

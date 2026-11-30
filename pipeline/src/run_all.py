@@ -63,6 +63,7 @@ METRICS = ("da", "log_loss", "brier", "auc")
 NGAN_DIR = Path(__file__).resolve().parents[2] / "regime"
 REGIME_MAP = NGAN_DIR / "regime_map.csv"
 LSTM = "b5"
+LSTM_TUNED = "b5t"
 REVERSAL = "b0rev"
 
 
@@ -113,6 +114,43 @@ def run_lstm_seeds(data, feature_cols, folds, seed_dir, config, regime_map=None)
     return mean
 
 
+def _lstm_tuned_job(data, feature_cols, folds, cfg, wf_cfg) -> tuple[pd.DataFrame, dict, pd.DataFrame]:
+    """Chạy B5t trong tiến trình con (tránh nạp torch cùng tiến trình với xgboost trên macOS)."""
+    if str(NGAN_DIR) not in sys.path:
+        sys.path.append(str(NGAN_DIR))
+    from model_lstm_tuned import run_lstm_tuned
+    return run_lstm_tuned(
+        data,
+        folds,
+        list(feature_cols),
+        param_grid=cfg.get("param_grid") or {},
+        fixed_params=cfg.get("params") or {},
+        seeds=tuple(cfg["seeds"]),
+        tune_seeds=tuple(cfg.get("tune_seeds", [cfg["seeds"][0]])),
+        retune_every=int(wf_cfg.get("retune_every", 6)),
+        inner_splits=int(wf_cfg.get("inner_splits", 5)),
+        gap_days=int(wf_cfg.get("gap_days", 1)),
+        max_workers=8,
+        verbose=False,
+    )
+
+
+def run_lstm_tuned_seeds(data, feature_cols, folds, seed_dir, config, wf_cfg,
+                         regime_map=None, log_dir=None) -> pd.DataFrame:
+    """B5t: chạy model_lstm_tuned.run_lstm_tuned (tune nội bộ theo walk-forward, trung bình nhiều seed),
+    lưu từng seed và tune_log nếu có log_dir."""
+    cfg = load_config(f"models/{LSTM_TUNED}.yaml")
+    with ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn")) as pool:
+        mean_df, seed_dfs, tune_log_df = pool.submit(
+            _lstm_tuned_job, data, list(feature_cols), folds, cfg, wf_cfg
+        ).result()
+    for seed, p in seed_dfs.items():
+        write_csv(attach_regime(p, regime_map), Path(seed_dir) / f"{LSTM_TUNED}s{seed}_{config}.csv")
+    if log_dir is not None and len(tune_log_df):
+        write_csv(tune_log_df, Path(log_dir) / f"{LSTM_TUNED}_tune_log_{config}.csv")
+    return mean_df
+
+
 def run_e1(data, feature_sets, model_names, folds, wf_cfg, pred_dir, log=print,
            regime_map=None) -> dict:
     """Mỗi mô hình chạy cả 2 cấu hình, cùng fold và cùng grid; ghi {model}_{config}.csv."""
@@ -124,6 +162,9 @@ def run_e1(data, feature_sets, model_names, folds, wf_cfg, pred_dir, log=print,
             elif name == LSTM:
                 p = run_lstm_seeds(data, feature_sets[config], folds, Path(pred_dir) / f"{LSTM}_seeds", config,
                                    regime_map)
+            elif name == LSTM_TUNED:
+                p = run_lstm_tuned_seeds(data, feature_sets[config], folds, Path(pred_dir) / f"{LSTM_TUNED}_seeds",
+                                         config, wf_cfg, regime_map, log_dir=Path(pred_dir).parent / "log")
             else:
                 est, grid = load_model(name)
                 p = run_walkforward(data, feature_sets[config], est, folds, param_grid=grid, **wf_cfg)
@@ -434,6 +475,15 @@ def _tests():
             assert len(seeds) == len(load_config(f"models/{LSTM}.yaml")["seeds"])
             np.testing.assert_allclose(mean["p_hat"], np.mean([s["p_hat"] for s in seeds], axis=0), rtol=1e-6)
             assert list(mean.columns) == PREDICTION_COLS and mean["p_hat"].between(0, 1).all()
+        with tempfile.TemporaryDirectory() as tmp:
+            t_cfg = {**wf_cfg, "inner_splits": 2}
+            # Kiểm B5t nhanh với 1 fold trong tiến trình con (dùng grid thu gọn của b5t.yaml qua override nhẹ)
+            mean_t = run_lstm_tuned_seeds(data, sets["ohlcv"][:3], folds[:1], tmp, "ohlcv", t_cfg, log_dir=tmp)
+            seeds_t = [read_csv_dated(f) for f in sorted(Path(tmp).glob(f"{LSTM_TUNED}s*.csv"))]
+            assert len(seeds_t) == len(load_config(f"models/{LSTM_TUNED}.yaml")["seeds"])
+            np.testing.assert_allclose(mean_t["p_hat"], np.mean([s["p_hat"] for s in seeds_t], axis=0), rtol=1e-6)
+            assert list(mean_t.columns) == PREDICTION_COLS and mean_t["p_hat"].between(0, 1).all()
+            assert (Path(tmp) / f"{LSTM_TUNED}_tune_log_ohlcv.csv").exists()
     # ohlcv10_sets: 10 đặc trưng OHLCV ban đầu, giữ nguyên phần On-chain
     s10 = ohlcv10_sets({"ohlcv": FEATURES_10 + ["up_today"], "ohlcv_onchain": FEATURES_10 + ["up_today", "oc1", "oc2"]})
     assert s10 == {"ohlcv": FEATURES_10, "ohlcv_onchain": FEATURES_10 + ["oc1", "oc2"]}

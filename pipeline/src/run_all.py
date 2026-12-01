@@ -151,9 +151,23 @@ def run_lstm_tuned_seeds(data, feature_cols, folds, seed_dir, config, wf_cfg,
     return mean_df
 
 
+def write_tuning_logs(name, config, grid, tune_log, fit_log, tune_dir):
+    """{tune_dir}/params/{model}_{config}.csv: tham số chọn ở mỗi lần tune (cột chosen_*, định dạng check_framework
+    đọc để kiểm G2). {tune_dir}/fit/{model}_{config}.csv: thông tin fit từng fold (vd. số cây XGBoost), nếu có."""
+    tag = {"model": name, "config": config}
+    if tune_log:
+        n_combos = int(np.prod([len(v) for v in grid.values()]))
+        rows = [{**tag, "fold": r["fold"], "train_start": r["train_start"], "train_end": r["train_end"],
+                 "n_combos": n_combos, **{f"chosen_{k}": r[k] for k in grid}} for r in tune_log]
+        write_csv(pd.DataFrame(rows), Path(tune_dir) / "params" / f"{name}_{config}.csv")
+    if fit_log:
+        write_csv(pd.DataFrame([{**tag, **r} for r in fit_log]), Path(tune_dir) / "fit" / f"{name}_{config}.csv")
+
+
 def run_e1(data, feature_sets, model_names, folds, wf_cfg, pred_dir, log=print,
-           regime_map=None) -> dict:
-    """Mỗi mô hình chạy cả 2 cấu hình, cùng fold và cùng grid; ghi {model}_{config}.csv."""
+           regime_map=None, tune_dir=None) -> dict:
+    """Mỗi mô hình chạy cả 2 cấu hình, cùng fold và cùng grid; ghi {model}_{config}.csv.
+    tune_dir: nếu có, ghi log tuning của mô hình sklearn (write_tuning_logs)."""
     preds = {}
     for name in model_names:
         for config in CONFIGS:
@@ -167,7 +181,11 @@ def run_e1(data, feature_sets, model_names, folds, wf_cfg, pred_dir, log=print,
                                          config, wf_cfg, regime_map, log_dir=Path(pred_dir).parent / "log")
             else:
                 est, grid = load_model(name)
-                p = run_walkforward(data, feature_sets[config], est, folds, param_grid=grid, **wf_cfg)
+                tune_log, fit_log = [], []
+                p = run_walkforward(data, feature_sets[config], est, folds, param_grid=grid, tune_log=tune_log,
+                                    fit_log=fit_log, **wf_cfg)
+                if tune_dir is not None:
+                    write_tuning_logs(name, config, grid, tune_log, fit_log, tune_dir)
             p = attach_regime(p, regime_map)
             write_csv(p, Path(pred_dir) / f"{name}_{config}.csv")
             preds[(name, config)] = p
@@ -384,7 +402,8 @@ def stage_e1(model_names, every=1, ohlcv10=False, no_flows=False, out=None, drop
     if base.resolve() != RESULTS.resolve():
         record_feature_sets(base, sets, flows_set=fe_cfg["flows_set"], drop_groups=groups)
     sub = "" if every == 1 else f"every{every}"
-    run_e1(data, sets, model_names, folds, wf_cfg, base / "predictions" / sub, regime_map=load_regime_map())
+    run_e1(data, sets, model_names, folds, wf_cfg, base / "predictions" / sub, regime_map=load_regime_map(),
+           tune_dir=None if base.resolve() == RESULTS.resolve() else base / "tuning" / sub)   # không đè results/tuning/ của stage_tuning
     stage_tables(base / "predictions" / sub, base / "tables" / sub)   # gồm cả mô hình chạy từ trước
 
 
@@ -425,6 +444,15 @@ def _tests():
             assert list(back[k].columns) == PREDICTION_COLS
             np.testing.assert_array_equal(back[k]["p_hat"], p["p_hat"])
         pd.testing.assert_frame_equal(preds[("b0pers", "ohlcv")], preds[("b0pers", "ohlcv_onchain")])
+        # 1b) tune_dir: log tuning có cột chosen_* cho mỗi lần tune (check_framework đọc để kiểm G2);
+        #     LR không có fit_info_ nên không có log fit; luật không có log
+        with tempfile.TemporaryDirectory() as tdir:
+            run_e1(data, sets, ["b1", "b0maj"], folds, wf_cfg, Path(tdir) / "pred", log=lambda _: None,
+                   tune_dir=Path(tdir) / "tuning")
+            tl = pd.read_csv(Path(tdir) / "tuning" / "params" / "b1_ohlcv.csv")
+            assert "chosen_C" in tl and len(tl) == len(range(0, len(folds), wf_cfg["retune_every"]))
+            assert not (Path(tdir) / "tuning" / "fit").exists()
+            assert not (Path(tdir) / "tuning" / "params" / "b0maj_ohlcv.csv").exists()   # không có grid
         table = delta_table(back)
         np.testing.assert_allclose(table["delta"], table["ohlcv_onchain"] - table["ohlcv"])
         # 1b) Ô không có nghĩa để trống: log-loss, Brier của luật; AUC của b0maj. lr thì đủ 4 metric

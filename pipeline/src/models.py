@@ -78,6 +78,9 @@ class CalibratedSVC(ClassifierMixin, BaseEstimator):
 class EarlyStoppingXGB(ClassifierMixin, BaseEstimator):
     """XGBoost. Chọn số cây bằng early stopping (log-loss) trên val_frac cuối cửa sổ train, bỏ gap dòng
     giữa hai phần (cùng lý do gap của walk-forward), rồi fit lại trên toàn cửa sổ với số cây đã chọn.
+    early_stopping_rounds=None: không early stopping, fit thẳng n_estimators cây (số cây thành tham số của grid,
+    chọn bằng inner CV như mọi tham số khác; b4t). Early stopping trên ~146 ngày nhãn nhiễu cho số cây rất bất ổn.
+    fit_info_ = {"n_trees": số cây thực dùng}: run_walkforward ghi lại theo từng fold.
     Import xgboost lúc fit: máy chưa cài xgboost vẫn chạy được các mô hình khác."""
 
     def __init__(self, learning_rate=0.05, max_depth=3, n_estimators=1000, early_stopping_rounds=50,
@@ -97,11 +100,14 @@ class EarlyStoppingXGB(ClassifierMixin, BaseEstimator):
 
     def fit(self, X, y):
         X, y = np.asarray(X), np.asarray(y)
-        n_val = int(len(X) * self.val_frac)
-        cut = len(X) - n_val
-        probe = self._xgb(n_estimators=self.n_estimators, early_stopping_rounds=self.early_stopping_rounds)
-        probe.fit(X[:cut - self.gap], y[:cut - self.gap], eval_set=[(X[cut:], y[cut:])], verbose=False)
-        self.best_n_estimators_ = probe.best_iteration + 1
+        if self.early_stopping_rounds is None:
+            self.best_n_estimators_ = self.n_estimators
+        else:
+            cut = len(X) - int(len(X) * self.val_frac)
+            probe = self._xgb(n_estimators=self.n_estimators, early_stopping_rounds=self.early_stopping_rounds)
+            probe.fit(X[:cut - self.gap], y[:cut - self.gap], eval_set=[(X[cut:], y[cut:])], verbose=False)
+            self.best_n_estimators_ = probe.best_iteration + 1
+        self.fit_info_ = {"n_trees": self.best_n_estimators_}
         self.model_ = self._xgb(n_estimators=self.best_n_estimators_).fit(X, y)
         self.classes_ = self.model_.classes_
         return self
@@ -325,6 +331,12 @@ def _tests():
         p = fitted.predict_proba(X)
         assert np.allclose(p.sum(axis=1), 1) and 1 <= fitted.best_n_estimators_ <= 300
         assert p[X[:, 0] > 1, 1].mean() > 0.6 > 0.4 > p[X[:, 0] < -1, 1].mean()
+        assert fitted.fit_info_ == {"n_trees": fitted.best_n_estimators_}
+        # 7b) không early stopping (b4t): fit đúng n_estimators cây, n_estimators nằm trong grid
+        est, grid = load_model("b4t")
+        assert est.early_stopping_rounds is None and "n_estimators" in grid
+        fixed = clone(est).set_params(n_estimators=40).fit(X, y)
+        assert fixed.fit_info_ == {"n_trees": 40} and fixed.model_.get_booster().num_boosted_rounds() == 40
     print("Tất cả test models đều PASS")
 
 

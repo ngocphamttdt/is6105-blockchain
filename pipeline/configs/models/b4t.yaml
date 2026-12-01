@@ -1,25 +1,34 @@
-# B4t XGBoost đã tune lại: grid mở rộng của Vi (GRID_WIDE["b4"] trong pipeline/src/gate.py), đưa vào pipeline.
-# Grid gốc b4.yaml dồn về biên dưới: learning_rate = 0,01 (nhỏ nhất) 9/14 lần ở cả hai cấu hình, max_depth = 2
-# (nhỏ nhất) 6/14 lần. Grid này mở xuống learning_rate 0,005 và max_depth 1. Tham số cố định như b4.yaml.
+# B4t XGBoost đã tune lại. Bản trước (learning_rate {0,005; 0,01; 0,05} × max_depth {1..4}, số cây chọn bằng
+# early stopping) có hai vấn đề:
+#   - Early stopping trên 20% cuối cửa sổ train (~146 ngày nhãn nhiễu) cho số cây rất bất ổn: 1 → 1000 cây,
+#     34% số lần fit dừng ở ≤ 5 cây, p̂ gần như hằng số (độ lệch chuẩn ~0,01).
+#   - Vẫn chạm biên lưới (gate_summary: learning_rate 7/14, max_depth 10/14) và không qua G1.
+# Bản này bỏ early stopping: số cây là tham số của grid, chọn bằng inner CV 5 split như mọi tham số khác.
 #
-# CHƯA CHẠY qua pipeline (chưa có predictions/b4t_*.csv). Kết quả hiện có của grid này nằm ở
-# pipeline/results/gate/baseline/b4.csv, nhưng bản đó chỉ có OHLCV và có winsorize 1%/99%, nên không giống hệt
-# bản chạy bằng config này. Lưu ý trước khi chạy:
-#   - Cần cài xgboost.
-#   - B4 không tái lập được giữa các máy / phiên bản xgboost (chạy lại cùng grid gốc lệch 312–359 ngày quyết định
-#     so với dự báo E1). Muốn so b4t với b4 công bằng thì chạy lại cả hai trên cùng một máy:
-#       python pipeline/src/run_all.py --stage e1 --models b4 b4t --ohlcv10
+# Grid chốt CHỈ từ inner CV trên cửa sổ train fold 0 (2017-12-31 → 2019-12-30, trước ngày test đầu tiên):
+#   - learning_rate cố định 0,01: lượng học ≈ learning_rate × số cây, tune cả hai là thừa; 0,05 kém hơn ở mọi số cây.
+#   - n_estimators {10..400}: trên fold 0, trên 200 cây log-loss tăng đều (overfit). Lần chạy walk-forward đầu với
+#     {10..200} chọn 200 (biên trên) ở 6–7/14 lần tune (inner CV, không xem test), nên mở thêm 400.
+#   - max_depth {1, 2, 3}: 4 không tốt hơn 3 ở bất kỳ tổ hợp nào. 1 (cây một tầng) là mức nhỏ nhất có thể, nên
+#     G2 chạm biên dưới của max_depth không sửa được bằng cách mở lưới: mô hình muốn đơn giản nhất có thể.
+#   - min_child_weight {1, 20, 50, 100}: lá lớn là cách regularize chính; 100 gần như không tách được nút, tức mô hình
+#     ≈ đoán theo tỷ lệ ngày tăng. Giữ lựa chọn này để inner CV được phép chọn "không học" nếu đó là tốt nhất.
+# Ghi nhận khi chốt grid: trên dữ liệu trước 2020, không tổ hợp nào có log-loss inner CV thấp hơn rõ mốc đoán theo
+# tỷ lệ (0,6955); chênh lệch chỉ ở chữ số thứ 4.
+#
+# B4 không tái lập được giữa các máy / phiên bản xgboost: số liệu chính thức lấy từ Kaggle (kaggle/requirements.txt).
+#   python pipeline/src/run_all.py --stage e1 --models b4t --ohlcv10 --no-flows --out <thư mục>
+# Có --out thì ghi log tuning ({out}/tuning/params/) và số cây từng fold ({out}/tuning/fit/).
 baseline: B4
 tuning: retuned  # none: không tune | original_grid: tune bằng grid gốc (Phụ lục C) | retuned: đã tune lại (hậu tố t)
 class: xgboost
 params:
-  n_estimators: 1000
-  early_stopping_rounds: 50
+  early_stopping_rounds: null   # không early stopping: fit đúng n_estimators cây
+  learning_rate: 0.01
   subsample: 0.8
   colsample_bytree: 0.8
-  val_frac: 0.2
-  gap: 1
   random_state: 0
 param_grid:
-  learning_rate: [0.005, 0.01, 0.05]
-  max_depth: [1, 2, 3, 4]
+  n_estimators: [10, 25, 50, 100, 200, 400]
+  max_depth: [1, 2, 3]
+  min_child_weight: [1, 20, 50, 100]

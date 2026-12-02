@@ -37,6 +37,7 @@ reproducibility:
 # §3 – class không có trong REGISTRY của models.py nhưng có runner riêng (không tính là lỗi)
 special_runners:
   logreg_elasticnet: b1t_tuning.py
+  lstm_tuned: run_all.py (run_lstm_tuned_seeds -> regime/model_lstm_tuned.py)
 
 # §5 – mốc so sánh: mọi mô hình phải có cùng ngày test với mốc này (khác là FAIL)
 reference_model: b0rev     # luật Đảo chiều, mốc khó vượt nhất

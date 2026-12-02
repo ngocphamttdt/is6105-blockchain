@@ -37,6 +37,7 @@ Trong ô thông số đầu tiên, đặt `BASELINES` là baseline của mình. 
 - Danh sách tự lấy theo trường `baseline:` trong `pipeline/configs/models/*.yaml`. Thêm config mới thì notebook tự chạy luôn.
 - `b0rev` luôn được chạy kèm, vì đây là mốc bắt buộc để kiểm. Luật này chỉ mất vài giây.
 - Muốn bỏ một mã thì thêm vào `EXCLUDE`, ví dụ `EXCLUDE = ["b4t"]`.
+- `NO_FLOWS = True` thêm `--no-flows`: cấu hình `ohlcv_onchain` còn 27 On-chain (bỏ nhóm Flows), như phép so sánh chính `pipeline/results/no_flows/`. Mặc định `False` (33 On-chain, có Flows). Output khi đó là `results_<baseline>_noflows.zip`; không ghép kết quả có Flows và bỏ Flows chung một thư mục.
 - Output là `results_B1.zip`, `results_B2.zip`, …
 
 **Ghép kết quả của cả nhóm:**

@@ -1,0 +1,60 @@
+check,item,max_abs_diff,da_repo,da_kaggle
+b0rev giống hệt giữa kernel,flows/ohlcv_onchain: b0b3-flows vs b1-flows,0.0,,
+b0rev giống hệt giữa kernel,flows/ohlcv_onchain: b0b3-flows vs b2-flows,0.0,,
+b0rev giống hệt giữa kernel,flows/ohlcv_onchain: b0b3-flows vs b4-flows,0.0,,
+b0rev giống hệt giữa kernel,flows/ohlcv_onchain: b0b3-flows vs b5-flows,0.0,,
+b0rev giống hệt giữa kernel,flows/ohlcv_onchain: b0b3-flows vs b5t-flows,0.0,,
+b0rev giống hệt giữa kernel,flows/ohlcv: b0b3-flows vs b1-flows,0.0,,
+b0rev giống hệt giữa kernel,flows/ohlcv: b0b3-flows vs b2-flows,0.0,,
+b0rev giống hệt giữa kernel,flows/ohlcv: b0b3-flows vs b4-flows,0.0,,
+b0rev giống hệt giữa kernel,flows/ohlcv: b0b3-flows vs b5-flows,0.0,,
+b0rev giống hệt giữa kernel,flows/ohlcv: b0b3-flows vs b5t-flows,0.0,,
+b0rev giống hệt giữa kernel,noflows/ohlcv_onchain: b0b3-noflows vs b1-noflows,0.0,,
+b0rev giống hệt giữa kernel,noflows/ohlcv_onchain: b0b3-noflows vs b2-noflows,0.0,,
+b0rev giống hệt giữa kernel,noflows/ohlcv_onchain: b0b3-noflows vs b4-noflows,0.0,,
+b0rev giống hệt giữa kernel,noflows/ohlcv_onchain: b0b3-noflows vs b5-noflows,0.0,,
+b0rev giống hệt giữa kernel,noflows/ohlcv_onchain: b0b3-noflows vs b5t-noflows,0.0,,
+b0rev giống hệt giữa kernel,noflows/ohlcv: b0b3-noflows vs b1-noflows,0.0,,
+b0rev giống hệt giữa kernel,noflows/ohlcv: b0b3-noflows vs b2-noflows,0.0,,
+b0rev giống hệt giữa kernel,noflows/ohlcv: b0b3-noflows vs b4-noflows,0.0,,
+b0rev giống hệt giữa kernel,noflows/ohlcv: b0b3-noflows vs b5-noflows,0.0,,
+b0rev giống hệt giữa kernel,noflows/ohlcv: b0b3-noflows vs b5t-noflows,0.0,,
+ohlcv không phụ thuộc Flows,b0maj,0.0,,
+ohlcv không phụ thuộc Flows,b0pers,0.0,,
+ohlcv không phụ thuộc Flows,b1,0.0,,
+ohlcv không phụ thuộc Flows,b1fs,0.0,,
+ohlcv không phụ thuộc Flows,b1t,0.0,,
+ohlcv không phụ thuộc Flows,b2,3.3306690738754696e-16,,
+ohlcv không phụ thuộc Flows,b2t,3.3306690738754696e-16,,
+ohlcv không phụ thuộc Flows,b3,0.0,,
+ohlcv không phụ thuộc Flows,b3t,0.0,,
+ohlcv không phụ thuộc Flows,b4,0.0,,
+ohlcv không phụ thuộc Flows,b4t,0.0,,
+ohlcv không phụ thuộc Flows,b5,1.740000000005626e-05,,
+ohlcv không phụ thuộc Flows,b5t,0.0,,
+"lệch so với repo results/no_flows (code cũ, máy khác)",b0rev_ohlcv_onchain,0.0,0.5324568611339359,0.5324568611339359
+"lệch so với repo results/no_flows (code cũ, máy khác)",b3_ohlcv_onchain,1.1372012558796829e-05,0.49958915365653245,0.49958915365653245
+"lệch so với repo results/no_flows (code cũ, máy khác)",b3_ohlcv,0.0029198099234359898,0.5061626951520132,0.5061626951520132
+"lệch so với repo results/no_flows (code cũ, máy khác)",b0pers_ohlcv_onchain,0.0,0.4650780608052588,0.4650780608052588
+"lệch so với repo results/no_flows (code cũ, máy khác)",b3t_ohlcv,0.001735222669247749,0.5065735414954807,0.5065735414954807
+"lệch so với repo results/no_flows (code cũ, máy khác)",b0rev_ohlcv,0.0,0.5324568611339359,0.5324568611339359
+"lệch so với repo results/no_flows (code cũ, máy khác)",b3t_ohlcv_onchain,1.3970848318223261e-05,0.4971240755957272,0.4971240755957272
+"lệch so với repo results/no_flows (code cũ, máy khác)",b0maj_ohlcv_onchain,0.0,0.5008216926869351,0.5008216926869351
+"lệch so với repo results/no_flows (code cũ, máy khác)",b0maj_ohlcv,0.0,0.5008216926869351,0.5008216926869351
+"lệch so với repo results/no_flows (code cũ, máy khác)",b0pers_ohlcv,0.0,0.4650780608052588,0.4650780608052588
+"lệch so với repo results/no_flows (code cũ, máy khác)",b1fs_ohlcv_onchain,3.3306690738754696e-16,0.5069843878389483,0.5069843878389483
+"lệch so với repo results/no_flows (code cũ, máy khác)",b1t_ohlcv_onchain,3.371133300289486e-08,0.5069843878389483,0.5110928512736237
+"lệch so với repo results/no_flows (code cũ, máy khác)",b1_ohlcv_onchain,1.9417800700693988e-13,0.5008216926869351,0.5008216926869351
+"lệch so với repo results/no_flows (code cũ, máy khác)",b1_ohlcv,3.3306690738754696e-16,0.5110928512736237,0.5110928512736237
+"lệch so với repo results/no_flows (code cũ, máy khác)",b1fs_ohlcv,2.220446049250313e-16,0.5110928512736237,0.5110928512736237
+"lệch so với repo results/no_flows (code cũ, máy khác)",b1t_ohlcv,2.0696756308780095e-08,0.5320460147904683,0.5320460147904683
+"lệch so với repo results/no_flows (code cũ, máy khác)",b2_ohlcv_onchain,0.0029138742892686476,0.5119145439605588,0.5115036976170912
+"lệch so với repo results/no_flows (code cũ, máy khác)",b2t_ohlcv,0.08861710028886699,0.5090386195562859,0.5115036976170912
+"lệch so với repo results/no_flows (code cũ, máy khác)",b2_ohlcv,0.001162186379928487,0.5123253903040262,0.5123253903040262
+"lệch so với repo results/no_flows (code cũ, máy khác)",b2t_ohlcv_onchain,0.009266410278871817,0.4979457682826623,0.4971240755957272
+"lệch so với repo results/no_flows (code cũ, máy khác)",b4t_ohlcv_onchain,0.28476037,0.48808545603944126,0.5115036976170912
+"lệch so với repo results/no_flows (code cũ, máy khác)",b4_ohlcv,0.23853256000000003,0.5020542317173378,0.5053410024650781
+"lệch so với repo results/no_flows (code cũ, máy khác)",b4_ohlcv_onchain,0.24258040000000003,0.4917830731306491,0.49753492193919474
+"lệch so với repo results/no_flows (code cũ, máy khác)",b4t_ohlcv,0.23164829000000003,0.504519309778143,0.5110928512736237
+"lệch so với repo results/no_flows (code cũ, máy khác)",b5_ohlcv,1.695999999995479e-05,0.5073952341824157,0.5073952341824157
+"lệch so với repo results/no_flows (code cũ, máy khác)",b5_ohlcv_onchain,1.4999999997655777e-07,0.4971240755957272,0.4971240755957272

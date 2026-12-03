@@ -1,0 +1,40 @@
+level,model,section,rule,message
+PASS,(protocol),§2/§3,walkforward.train_days,730
+PASS,(protocol),§2/§3,walkforward.test_days,30
+PASS,(protocol),§2/§3,walkforward.step_days,30
+PASS,(protocol),§2/§3,walkforward.gap_days,1
+PASS,(protocol),§2/§3,walkforward.test_start,2020-01-01
+PASS,(protocol),§2/§3,walkforward.test_end,2026-08-31
+PASS,(protocol),§2/§3,walkforward.inner_splits,5
+PASS,(protocol),§2/§3,walkforward.retune_every,6
+PASS,b0rev,§3,baseline,baseline = B0
+PASS,b0rev,§3,tuning,tuning = none
+PASS,b0rev,§1,tên không có '_',ok
+PASS,b0rev,§3,hậu tố t ⇔ retuned,ok
+PASS,b0rev,§5,luật B0,rule = reversal
+PASS,b5,§3,baseline,baseline = B5
+PASS,b5,§3,tuning,tuning = none
+PASS,b5,§1,tên không có '_',ok
+PASS,b5,§3,hậu tố t ⇔ retuned,ok
+PASS,b5,§3,runner,"không có class, chạy theo seeds (B5)"
+PASS,b5,§3,số seed,"3 seed [42, 43, 44]"
+PASS,b0rev_ohlcv,§2,giai đoạn test,"2434 ngày, 2020-01-01 → 2026-08-30"
+PASS,b0rev_ohlcv,§5,cùng ngày test với b0rev,ok
+PASS,b0rev_ohlcv,§2,fold đúng lịch walk-forward,ok
+PASS,b0rev_ohlcv,§1,nhãn = 1[close t+1 > close t],ok
+PASS,b0rev_ohlcv,§4,không đoán lệch một phía,đoán tăng 49.4% số ngày
+PASS,b0rev_ohlcv_onchain,§2,giai đoạn test,"2434 ngày, 2020-01-01 → 2026-08-30"
+PASS,b0rev_ohlcv_onchain,§5,cùng ngày test với b0rev,ok
+PASS,b0rev_ohlcv_onchain,§2,fold đúng lịch walk-forward,ok
+PASS,b0rev_ohlcv_onchain,§1,nhãn = 1[close t+1 > close t],ok
+PASS,b0rev_ohlcv_onchain,§4,không đoán lệch một phía,đoán tăng 49.4% số ngày
+PASS,b5_ohlcv,§2,giai đoạn test,"2434 ngày, 2020-01-01 → 2026-08-30"
+PASS,b5_ohlcv,§5,cùng ngày test với b0rev,ok
+PASS,b5_ohlcv,§2,fold đúng lịch walk-forward,ok
+PASS,b5_ohlcv,§1,nhãn = 1[close t+1 > close t],ok
+PASS,b5_ohlcv,§4,không đoán lệch một phía,đoán tăng 57.5% số ngày
+PASS,b5_ohlcv_onchain,§2,giai đoạn test,"2434 ngày, 2020-01-01 → 2026-08-30"
+PASS,b5_ohlcv_onchain,§5,cùng ngày test với b0rev,ok
+PASS,b5_ohlcv_onchain,§2,fold đúng lịch walk-forward,ok
+PASS,b5_ohlcv_onchain,§1,nhãn = 1[close t+1 > close t],ok
+PASS,b5_ohlcv_onchain,§4,không đoán lệch một phía,đoán tăng 57.6% số ngày

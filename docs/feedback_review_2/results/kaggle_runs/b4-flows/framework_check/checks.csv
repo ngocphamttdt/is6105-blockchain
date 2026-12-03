@@ -1,0 +1,73 @@
+level,model,section,rule,message
+PASS,(protocol),§2/§3,walkforward.train_days,730
+PASS,(protocol),§2/§3,walkforward.test_days,30
+PASS,(protocol),§2/§3,walkforward.step_days,30
+PASS,(protocol),§2/§3,walkforward.gap_days,1
+PASS,(protocol),§2/§3,walkforward.test_start,2020-01-01
+PASS,(protocol),§2/§3,walkforward.test_end,2026-08-31
+PASS,(protocol),§2/§3,walkforward.inner_splits,5
+PASS,(protocol),§2/§3,walkforward.retune_every,6
+PASS,b0rev,§3,baseline,baseline = B0
+PASS,b0rev,§3,tuning,tuning = none
+PASS,b0rev,§1,tên không có '_',ok
+PASS,b0rev,§3,hậu tố t ⇔ retuned,ok
+PASS,b0rev,§5,luật B0,rule = reversal
+PASS,b4,§3,baseline,baseline = B4
+PASS,b4,§3,tuning,tuning = original_grid
+PASS,b4,§1,tên không có '_',ok
+PASS,b4,§3,hậu tố t ⇔ retuned,ok
+PASS,b4,§3,grid khớp mức tune,learning_rate[2] × max_depth[3]
+PASS,b4,§3,tham số hợp lệ,ok
+PASS,b4,§3,seed cố định,random_state = 0
+PASS,b4t,§3,baseline,baseline = B4
+PASS,b4t,§3,tuning,tuning = retuned
+PASS,b4t,§1,tên không có '_',ok
+PASS,b4t,§3,hậu tố t ⇔ retuned,ok
+PASS,b4t,§3,grid khớp mức tune,n_estimators[6] × max_depth[3] × min_child_weight[4]
+PASS,b4t,§3,tham số hợp lệ,ok
+PASS,b4t,§3,seed cố định,random_state = 0
+PASS,b4t,§3,có bản trước tuning,so được với 'b4'
+PASS,b0rev_ohlcv,§2,giai đoạn test,"2434 ngày, 2020-01-01 → 2026-08-30"
+PASS,b0rev_ohlcv,§5,cùng ngày test với b0rev,ok
+PASS,b0rev_ohlcv,§2,fold đúng lịch walk-forward,ok
+PASS,b0rev_ohlcv,§1,nhãn = 1[close t+1 > close t],ok
+PASS,b0rev_ohlcv,§4,không đoán lệch một phía,đoán tăng 49.4% số ngày
+PASS,b0rev_ohlcv_onchain,§2,giai đoạn test,"2434 ngày, 2020-01-01 → 2026-08-30"
+PASS,b0rev_ohlcv_onchain,§5,cùng ngày test với b0rev,ok
+PASS,b0rev_ohlcv_onchain,§2,fold đúng lịch walk-forward,ok
+PASS,b0rev_ohlcv_onchain,§1,nhãn = 1[close t+1 > close t],ok
+PASS,b0rev_ohlcv_onchain,§4,không đoán lệch một phía,đoán tăng 49.4% số ngày
+PASS,b4_ohlcv,§2,giai đoạn test,"2434 ngày, 2020-01-01 → 2026-08-30"
+PASS,b4_ohlcv,§5,cùng ngày test với b0rev,ok
+PASS,b4_ohlcv,§2,fold đúng lịch walk-forward,ok
+PASS,b4_ohlcv,§1,nhãn = 1[close t+1 > close t],ok
+PASS,b4_ohlcv,§4,không đoán lệch một phía,đoán tăng 61.8% số ngày
+PASS,b4_ohlcv,§3,số lần tune,14 (chốt 14)
+WARN,b4_ohlcv,§6,G2 không chạm biên,"learning_rate: lưới chỉ có 2 giá trị [0.01, 0.05], không kiểm được biên"
+FAIL,b4_ohlcv,§6,G2 không chạm biên,max_depth: chạm biên 14/14 lần
+PASS,b4_ohlcv_onchain,§2,giai đoạn test,"2434 ngày, 2020-01-01 → 2026-08-30"
+PASS,b4_ohlcv_onchain,§5,cùng ngày test với b0rev,ok
+PASS,b4_ohlcv_onchain,§2,fold đúng lịch walk-forward,ok
+PASS,b4_ohlcv_onchain,§1,nhãn = 1[close t+1 > close t],ok
+PASS,b4_ohlcv_onchain,§4,không đoán lệch một phía,đoán tăng 59.2% số ngày
+PASS,b4_ohlcv_onchain,§3,số lần tune,14 (chốt 14)
+WARN,b4_ohlcv_onchain,§6,G2 không chạm biên,"learning_rate: lưới chỉ có 2 giá trị [0.01, 0.05], không kiểm được biên"
+PASS,b4_ohlcv_onchain,§6,G2 không chạm biên,max_depth: chạm biên 7/14 lần
+PASS,b4t_ohlcv,§2,giai đoạn test,"2434 ngày, 2020-01-01 → 2026-08-30"
+PASS,b4t_ohlcv,§5,cùng ngày test với b0rev,ok
+PASS,b4t_ohlcv,§2,fold đúng lịch walk-forward,ok
+PASS,b4t_ohlcv,§1,nhãn = 1[close t+1 > close t],ok
+PASS,b4t_ohlcv,§4,không đoán lệch một phía,đoán tăng 55.8% số ngày
+PASS,b4t_ohlcv,§3,số lần tune,14 (chốt 14)
+PASS,b4t_ohlcv,§6,G2 không chạm biên,n_estimators: chạm biên 3/14 lần
+FAIL,b4t_ohlcv,§6,G2 không chạm biên,max_depth: chạm biên 12/14 lần
+PASS,b4t_ohlcv,§6,G2 không chạm biên,min_child_weight: chạm biên 4/14 lần
+PASS,b4t_ohlcv_onchain,§2,giai đoạn test,"2434 ngày, 2020-01-01 → 2026-08-30"
+PASS,b4t_ohlcv_onchain,§5,cùng ngày test với b0rev,ok
+PASS,b4t_ohlcv_onchain,§2,fold đúng lịch walk-forward,ok
+PASS,b4t_ohlcv_onchain,§1,nhãn = 1[close t+1 > close t],ok
+PASS,b4t_ohlcv_onchain,§4,không đoán lệch một phía,đoán tăng 52.3% số ngày
+PASS,b4t_ohlcv_onchain,§3,số lần tune,14 (chốt 14)
+PASS,b4t_ohlcv_onchain,§6,G2 không chạm biên,n_estimators: chạm biên 3/14 lần
+FAIL,b4t_ohlcv_onchain,§6,G2 không chạm biên,max_depth: chạm biên 12/14 lần
+PASS,b4t_ohlcv_onchain,§6,G2 không chạm biên,min_child_weight: chạm biên 5/14 lần

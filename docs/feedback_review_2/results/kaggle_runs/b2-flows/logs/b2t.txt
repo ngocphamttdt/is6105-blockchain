@@ -1,0 +1,29 @@
+Tất cả test data đều PASS
+Tất cả test features đều PASS
+Tất cả test walkforward đều PASS
+Tất cả test models đều PASS
+Tất cả test run_all đều PASS
+Flows set A; 10 OHLCV, 43 tổng; 82 fold; ghi vào /kaggle/working/results_B2
+  b2t_ohlcv: 2434 ngày test, 82 fold
+  b2t_ohlcv_onchain: 2434 ngày test, 82 fold
+Đã lưu /kaggle/working/results_B2/tables/e1_delta_draft.csv
+Đã lưu /kaggle/working/results_B2/tables/e1_by_year.csv
+Đã lưu /kaggle/working/results_B2/tables/e1_vs_reversal.csv
+model   metric  ohlcv  ohlcv_onchain   delta  n_days
+b0rev       da 0.5325         0.5325  0.0000    2434
+b0rev log_loss    NaN            NaN     NaN    2434
+b0rev    brier    NaN            NaN     NaN    2434
+b0rev      auc 0.5326         0.5326  0.0000    2434
+   b2       da 0.5123         0.5144  0.0021    2434
+   b2 log_loss 0.6961         0.6957 -0.0005    2434
+   b2    brier 0.2514         0.2512 -0.0002    2434
+   b2      auc 0.5139         0.5147  0.0007    2434
+  b2t       da 0.5115         0.4922 -0.0193    2434
+  b2t log_loss 0.6947         0.6951  0.0004    2434
+  b2t    brier 0.2507         0.2509  0.0002    2434
+  b2t      auc 0.5170         0.5058 -0.0112    2434
+model        config  da_model  da_rule    d_da  p_mcnemar  n_years_model_better  n_years
+   b2         ohlcv    0.5123   0.5325 -0.0201     0.1010                     1        7
+   b2 ohlcv_onchain    0.5144   0.5325 -0.0181     0.1726                     2        7
+  b2t         ohlcv    0.5115   0.5325 -0.0210     0.0732                     1        7
+  b2t ohlcv_onchain    0.4922   0.5325 -0.0403     0.0017                     1        7

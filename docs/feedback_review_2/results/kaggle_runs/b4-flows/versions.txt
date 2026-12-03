@@ -1,0 +1,17 @@
+thành phần    cần         đang có         kết quả
+python        3.13.11     3.13.11         OK
+numpy         2.4.4       2.4.4           OK
+pandas        3.0.3       3.0.3           OK
+scikit-learn  1.9.0       1.9.0           OK
+scipy         1.17.0      1.17.0          OK
+xgboost       3.2.0       3.2.0           OK
+pyyaml        6.0.3       6.0.3           OK
+matplotlib    3.10.8      3.10.8          OK
+torch         2.7.1       2.7.1+cpu       OK
+
+máy: Linux-6.18.55+-x86_64-with-glibc2.39
+cpu: 4
+python: /tmp/venv/bin/python
+torch cuda: False (phải là False để B5 tái lập được)
+branch: main
+commit: 81fee1f401779158a975fce580b5872bd6fb9914

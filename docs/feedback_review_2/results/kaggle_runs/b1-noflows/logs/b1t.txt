@@ -1,0 +1,30 @@
+fold 0: logloss: lag1, C=10, l1=0, cw=balanced
+fold 6: logloss: lag1, C=0.03, l1=0, cw=balanced
+fold 12: logloss: lag1+sign, C=0.003, l1=0, cw=balanced
+fold 18: logloss: sign, C=0.3, l1=0.5, cw=balanced
+fold 24: logloss: sign, C=0.03, l1=0, cw=none
+fold 30: logloss: sign, C=0.01, l1=0, cw=balanced
+fold 36: logloss: lag1, C=10, l1=0, cw=balanced
+fold 42: logloss: lag1, C=10, l1=0, cw=balanced
+fold 48: logloss: lag1, C=10, l1=0, cw=balanced
+fold 54: logloss: lag1, C=10, l1=0, cw=balanced
+fold 60: logloss: lag1+sign, C=0.01, l1=0, cw=balanced
+fold 66: logloss: ohlcv10, C=0.01, l1=0, cw=balanced
+fold 72: logloss: sign, C=0.03, l1=0, cw=balanced
+fold 78: logloss: ohlcv10, C=0.03, l1=0.5, cw=balanced
+b1t_ohlcv: accuracy 0.5320
+fold 0: logloss: lag1+sign+oc, C=0.001, l1=0, cw=balanced
+fold 6: logloss: lag1+sign+oc, C=0.0003, l1=0, cw=balanced
+fold 12: logloss: lag1+sign+oc, C=0.003, l1=0, cw=balanced
+fold 18: logloss: lag1+sign+oc, C=0.003, l1=0, cw=balanced
+fold 24: logloss: lag1+sign+oc, C=0.1, l1=1, cw=none
+fold 30: logloss: lag1+sign+oc, C=0.03, l1=0.5, cw=balanced
+fold 36: logloss: lag1+sign+oc, C=0.003, l1=0, cw=balanced
+fold 42: logloss: sign+oc, C=0.0001, l1=0.5, cw=balanced
+fold 48: logloss: lag1+sign+oc, C=0.001, l1=0, cw=balanced
+fold 54: logloss: lag1+oc, C=0.1, l1=1, cw=balanced
+fold 60: logloss: ohlcv10+sign+oc, C=0.003, l1=0, cw=balanced
+fold 66: logloss: ohlcv10+sign+oc, C=0.003, l1=0, cw=balanced
+fold 72: logloss: sign+oc, C=0.0001, l1=0.5, cw=balanced
+fold 78: logloss: ohlcv10+sign+oc, C=0.03, l1=0.5, cw=balanced
+b1t_ohlcv_onchain: accuracy 0.5111

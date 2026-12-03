@@ -233,7 +233,8 @@ def check_tuning_log(name, config, cfg, log):
         col = f"chosen_{k}"
         if col not in log or len(values) < 2:
             continue
-        chosen = log[col].map(lambda v: None if pd.isna(v) else v)
+        # list, không dùng Series.map: trên cột số thực, pandas đổi None trả lại thành NaN và None trong grid không khớp
+        chosen = [None if pd.isna(v) else v for v in log[col]]
         outside = [v for v in chosen if not any(str(v) == str(g) or (isinstance(g, Number) and v is not None
                                                                       and np.isclose(float(v), g)) for g in values)]
         if outside:
@@ -368,6 +369,11 @@ def _tests():
     assert _levels(check_tuning_log("b1", "ohlcv", cfg, mid), "G2 không chạm biên") == {"PASS"}
     assert "FAIL" in _levels(check_tuning_log("b1", "ohlcv", cfg, pd.DataFrame({"chosen_C": [10.0] * 14})),
                              "giá trị chọn nằm trong grid")
+    # None trong grid (vd. max_samples của b2t): log CSV đọc lại thành NaN trong cột số thực, vẫn phải khớp None
+    none_cfg = {"param_grid": {"max_samples": [None, 0.5, 0.8]}}
+    none_log = pd.DataFrame({"chosen_max_samples": [np.nan] * 8 + [0.5] * 6})
+    assert "FAIL" not in _levels(check_tuning_log("b2t", "ohlcv", none_cfg, none_log), "giá trị chọn nằm trong grid")
+    assert _levels(check_tuning_log("b2t", "ohlcv", none_cfg, none_log), "G2 không chạm biên") == {"FAIL"}
 
     # 5) Dự báo: nhãn sai, thiếu ngày, lệch một phía đều bị bắt
     dates = pd.date_range(TEST_FIRST, TEST_LAST)

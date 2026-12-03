@@ -1,0 +1,43 @@
+level,model,section,rule,message
+PASS,(protocol),§2/§3,walkforward.train_days,730
+PASS,(protocol),§2/§3,walkforward.test_days,30
+PASS,(protocol),§2/§3,walkforward.step_days,30
+PASS,(protocol),§2/§3,walkforward.gap_days,1
+PASS,(protocol),§2/§3,walkforward.test_start,2020-01-01
+PASS,(protocol),§2/§3,walkforward.test_end,2026-08-31
+PASS,(protocol),§2/§3,walkforward.inner_splits,5
+PASS,(protocol),§2/§3,walkforward.retune_every,6
+PASS,b0rev,§3,baseline,baseline = B0
+PASS,b0rev,§3,tuning,tuning = none
+PASS,b0rev,§1,tên không có '_',ok
+PASS,b0rev,§3,hậu tố t ⇔ retuned,ok
+PASS,b0rev,§5,luật B0,rule = reversal
+PASS,b4,§3,baseline,baseline = B4
+PASS,b4,§3,tuning,tuning = original_grid
+PASS,b4,§1,tên không có '_',ok
+PASS,b4,§3,hậu tố t ⇔ retuned,ok
+PASS,b4,§3,grid khớp mức tune,learning_rate[2] × max_depth[3]
+PASS,b4,§3,tham số hợp lệ,ok
+PASS,b4,§3,seed cố định,random_state = 0
+PASS,b4t,§3,baseline,baseline = B4
+PASS,b4t,§3,tuning,tuning = retuned
+PASS,b4t,§1,tên không có '_',ok
+PASS,b4t,§3,hậu tố t ⇔ retuned,ok
+PASS,b4t,§3,grid khớp mức tune,n_estimators[6] × max_depth[3] × min_child_weight[4]
+PASS,b4t,§3,tham số hợp lệ,ok
+PASS,b4t,§3,seed cố định,random_state = 0
+PASS,b4t,§3,có bản trước tuning,so được với 'b4'
+PASS,b5,§3,baseline,baseline = B5
+PASS,b5,§3,tuning,tuning = none
+PASS,b5,§1,tên không có '_',ok
+PASS,b5,§3,hậu tố t ⇔ retuned,ok
+PASS,b5,§3,runner,"không có class, chạy theo seeds (B5)"
+PASS,b5,§3,số seed,"3 seed [42, 43, 44]"
+PASS,b5t,§3,baseline,baseline = B5
+PASS,b5t,§3,tuning,tuning = retuned
+PASS,b5t,§1,tên không có '_',ok
+PASS,b5t,§3,hậu tố t ⇔ retuned,ok
+PASS,b5t,§3,runner,class lstm_tuned chạy bằng run_all.py (run_lstm_tuned_seeds -> regime/model_lstm_tuned.py)
+PASS,b5t,§3,grid khớp mức tune,lookback[3] × hidden_size[3] × lr[3]
+PASS,b5t,§3,số seed,"3 seed [42, 43, 44]"
+PASS,b5t,§3,có bản trước tuning,so được với 'b5'

@@ -6,7 +6,7 @@
 |---|---|---|
 | Baseline đã đúng chưa: cài đặt, lý do chọn, evaluation framework | Protocol và dữ liệu đúng, tái lập được trên Kaggle. Grid gốc (Phụ lục C) chạm biên ở 5/5 mô hình; các bản `t` đã mở lưới và `b1t`, `b3t` qua cổng G2. Tham số còn chạm biên là do dữ liệu gần như không có tín hiệu (mô hình muốn đơn giản nhất), không phải cài đặt sai. | [1](#1-baseline-đã-đúng-chưa) |
 | On-chain làm kết quả kém đi: có đảo ngược được không | Thêm 27 On-chain làm DA giảm ở 10/11 mô hình (không phép nào có ý nghĩa sau Holm). Phần "kém đi" gỡ được bằng regularize mạnh hoặc để inner CV tự chọn; phần "đảo thành có ích" thì không: inner CV từ chối On-chain ở 12/14 lần tune. | [2](#2-có-đảo-ngược-được-ảnh-hưởng-của-on-chain-không) |
-| Thêm Flows có tốt hơn không, có phải gian lận không | Không có mô hình nào tốt hơn có ý nghĩa sau Holm. Trên 143 ngày Flows đúng thời điểm, log-loss kém đi ở 11/11 mô hình, đúng chiều giả thuyết rò rỉ, nhưng phép kiểm gộp chưa có ý nghĩa (p = 0,35). Kết luận dựa trên bộ bỏ Flows. | [3](#3-flows-có-làm-mô-hình-tốt-hơn-không-có-phải-gian-lận-không) |
+| Thêm Flows có tốt hơn không, có phải gian lận không | Không có mô hình nào tốt hơn có ý nghĩa sau Holm. Trên 143 ngày Flows đúng thời điểm, log-loss kém đi ở 11/11 mô hình (p gộp = 0,35): mô hình train trên Flows đã tính lại, nơi các cột Flows khớp nhau tuyệt đối, rồi test trên Flows công bố lần đầu, nơi chúng mâu thuẫn nhau. Kết luận dựa trên bộ bỏ Flows. | [3](#3-flows-có-làm-mô-hình-tốt-hơn-không-có-phải-gian-lận-không) |
 | 53% xảy ra khi nào, có đáng tin không | 53,25% là luật đảo chiều; `b1t` tự học lại đúng luật này (cùng hướng 95,9% số ngày). Có ý nghĩa thống kê, nhưng tập trung ở 2020–2021, đảo dấu năm 2026 và lỗ sau phí 10 bps: dùng làm mốc phải vượt, không dùng làm mô hình. | [4](#4-con-số-53-xảy-ra-khi-nào-có-đáng-tin-không) |
 | Báo cáo như một nghiên cứu so sánh | Bảng so sánh 14 mô hình × 2 cấu hình × 2 bộ On-chain, các trục so sánh, hạn chế và cách viết kết luận. | [5](#5-tổng-hợp-so-sánh-các-baseline) |
 
@@ -232,13 +232,51 @@ Mỗi baseline chạy hai lần trên Kaggle, khác nhau duy nhất ở bộ On-
   - `b3t` là mô hình duy nhất kém đi có ý nghĩa ở đoạn PIT, cả DA (−9,1 điểm) lẫn log-loss.
   - Nhưng phép kiểm gộp cho p = 0,35: CI của đoạn PIT quá rộng. Với 143 ngày, mỗi ngày đúng / sai đã bằng 0,7 điểm DA. Về DA, chiều này cũng không nhất quán: chỉ 5 / 11 mô hình kém đi.
 
-### 3.4 Kết luận
+### 3.4 Vì sao Flows làm mô hình kém đi, dù Flows "gian lận"
+
+Kỳ vọng tự nhiên: Flows biết trước tương lai thì mô hình phải tốt lên. Có hai lý do mô hình không tốt lên.
+
+**(a) Thông tin bị lộ không phải đáp án.**
+- Thứ CoinMetrics tính lại là **danh sách ví của sàn**: phát hiện thêm ví thuộc sàn thì cộng ngược dòng tiền của ví đó vào lịch sử.
+- Thông tin "lọt" từ tương lai là "ví nào thuộc sàn", không phải "ngày mai giá tăng hay giảm". Nó làm số liệu Flows quá khứ đầy đủ hơn, nhưng chỉ giúp được mô hình nếu Flows vốn liên quan đến hướng giá ngày hôm sau.
+- Kết quả ở đoạn restated (Δ log-loss trung bình −0,0001, 6 / 11 mô hình kém đi) cho thấy Flows đã "sạch" mà vẫn gần như không có tín hiệu.
+
+**(b) Ở 143 ngày cuối, mô hình học trên một loại dữ liệu và dự báo trên loại khác.**
+- Khi dự báo cho đoạn PIT, cửa sổ train 730 ngày gồm toàn Flows **đã tính lại**, còn ngày test là Flows **công bố lần đầu**.
+- Script kiểm: [`src/flows_shift.py`](src/flows_shift.py); bảng: [`results/flows_shift/`](results/flows_shift/).
+
+| Kiểm tra | Đoạn restated (2.291 ngày) | Đoạn PIT (143 ngày) |
+|---|---|---|
+| Đẳng thức ΔSplyExNtv = FlowIn − FlowOut | Đúng ở 99,7% số ngày (lệch 0 BTC) | **Sai ở 100% số ngày**, lệch trung vị 485 BTC, 10% ngày lệch > 3.900 BTC |
+| Tương quan ΔSplyExNtv với NetflowExNtv | **1,000**; mọi khối 143 ngày ≥ 0,9998 | **0,71** |
+| Trung bình mỗi ngày: ΔSply / Netflow | −156 / −157 BTC (trùng nhau) | **+690 / −1.124 BTC** (trái dấu) |
+| Số ngày ΔSply > Netflow | 50% | 99% |
+
+- Hai nhóm cột Flows mà mô hình dùng (biến đổi của `SplyExNtv` và của `NetflowExNtv`) **luôn khớp tuyệt đối** trong mọi cửa sổ train.
+- Ở đoạn PIT chúng **mâu thuẫn nhau**. Lượng BTC trên sàn báo tăng +690 BTC/ngày, trong khi dòng tiền ròng báo rút ra −1.124 BTC/ngày. Trong dữ liệu công bố lần đầu, hai chỉ số này chưa được đối chiếu với nhau.
+- Mô hình học quan hệ "Sply và Netflow nói cùng một điều", rồi gặp dữ liệu mà quan hệ đó không còn. Dự báo vì thế lệch, đúng với việc log-loss kém đi ở 11 / 11 mô hình.
+
+**Đối chứng: không phải do thị trường 2026 khác thường.** So phân phối từng đặc trưng giữa khối 143 ngày PIT và cửa sổ train ngay trước nó, với cùng phép so cho 72 khối 143 ngày trong đoạn restated.
+- Đặc trưng Flows ở đoạn PIT lệch nhiều hơn khối restated trung vị, mức phân vị trung vị 80 / 100.
+- Nhóm Mining, nhóm không bị tính lại, cũng lệch tương tự (phân vị 86).
+- Vậy **phân phối riêng từng cột** của Flows không bất thường. Cái bất thường là **quan hệ giữa các cột Flows**, và chỉ Flows mới có quan hệ này bị gãy.
+
+**Chưa kiểm được trực tiếp:**
+- Tải lại Flows ngày 03/12/2026 vẫn giống hệt data freeze: CoinMetrics chưa tính lại đoạn PIT kể từ đợt 04/2026. Bản tải này được lưu ở `data/raw/vi_ohlcv_flows/data/vintages/2026-12-03/`.
+- Vì vậy chưa so được giá trị công bố lần đầu với giá trị sau khi tính lại của cùng một ngày.
+- Phần (b) là giải thích phù hợp nhất với số liệu, nhưng là bằng chứng gián tiếp. Muốn khẳng định nhân quả cần một trong hai cách:
+  - chạy lại 11 mô hình với chỉ một trong hai nhóm cột (Sply hoặc Netflow);
+  - chờ CoinMetrics tính lại đoạn PIT rồi so.
+
+### 3.5 Kết luận
 
 - **Thêm Flows không làm mô hình tốt hơn.** Không có Δ nào có ý nghĩa sau Holm. Mô hình duy nhất tốt lên về DA (`b1`) không tốt lên về log-loss và không vượt mốc.
-- **Chưa có kết quả nào "tốt lên nhờ gian lận"** trong số liệu hiện tại. Có một dấu hiệu theo đúng chiều rò rỉ: trên dữ liệu đúng thời điểm, Flows làm log-loss kém đi ở 11 / 11 mô hình. Dấu hiệu này chưa có ý nghĩa thống kê, nên chưa chứng minh được Flows *sạch*, cũng chưa chứng minh được Flows *rò rỉ*.
+- **"Gian lận" của Flows không đem lại lợi thế dự báo.** Thông tin lọt từ tương lai là danh sách ví của sàn, không phải hướng giá. Trên dữ liệu đã tính lại, Flows gần như không có tín hiệu.
+- **Lý do Flows làm kém đi trên dữ liệu thật:** train trên Flows đã tính lại (các cột khớp nhau tuyệt đối), test trên Flows công bố lần đầu (các cột mâu thuẫn nhau). Log-loss kém đi ở 11 / 11 mô hình, nhưng phép kiểm gộp chưa có ý nghĩa (p = 0,35).
 - **Đề xuất cho báo cáo:**
   - Kết luận RQ1 dựa trên cấu hình **bỏ Flows** (27 On-chain).
   - Kết quả có Flows ghi là **phân tích độ nhạy**, kèm bảng tách restated / PIT ở trên. Nếu sau này Flows cho kết quả tốt hơn, phải kiểm riêng trên đoạn PIT trước khi tin.
+  - Nếu muốn dùng Flows trong thực tế: phải train trên chính loại dữ liệu sẽ có lúc dự báo (giá trị công bố lần đầu), không train trên lịch sử đã tính lại.
   - Tiếp tục lưu vintage Flows mỗi lần tải (`data/raw/vi_ohlcv_flows/data/vintages/`) để đoạn PIT dài dần. Khoảng 1 năm PIT (≈ 365 ngày) thì CI của Δ DA mỗi mô hình thu về khoảng ±5 điểm.
 
 ---
@@ -358,7 +396,7 @@ Bảng đầy đủ: `results/kaggle/01_metrics.csv` (mọi chỉ số), `04_vs_
    - Xếp theo log-loss chỉ OHLCV: LR tune (`b1t`), LSTM tune (`b5t`), RF tune (`b2t`), XGBoost tune (`b4t`), SVM tune (`b3t`).
    - Mô hình tốt nhất là mô hình đơn giản nhất với 1 đặc trưng. Phù hợp với việc tín hiệu duy nhất ổn định trong dữ liệu là đảo chiều ngắn hạn.
 5. **Tune lại grid cải thiện xác suất nhưng không cải thiện hướng.** Log-loss tốt lên ở 8 / 10 cặp, nhưng chỉ có ý nghĩa ở `b1 → b1t` (+ On-chain). ΔDA lẫn lộn.
-6. **Flows không đổi kết luận** (mục 3): có hay bỏ Flows, On-chain đều không giúp. Có dấu hiệu theo chiều rò rỉ ở đoạn point-in-time nhưng chưa có ý nghĩa.
+6. **Flows không đổi kết luận** (mục 3): có hay bỏ Flows, On-chain đều không giúp. Trên 143 ngày Flows đúng thời điểm, Flows làm log-loss kém đi ở 11 / 11 mô hình (chưa có ý nghĩa). Lý do: các cột Flows khớp nhau tuyệt đối trong dữ liệu train đã tính lại, nhưng mâu thuẫn nhau trong dữ liệu công bố lần đầu.
 7. **Không có gì ổn định theo thời gian.**
    - Mọi mô hình học và `b0rev` đều có DA năm 2020 (52,5–61,8%) cao hơn mọi năm sau.
    - Từ 2022 trở đi mọi mô hình học dao động 43,8–54,8% mỗi năm (cả hai cấu hình). Năm 2026 không mô hình học nào vượt 49,6% ở cấu hình chỉ OHLCV.
@@ -387,5 +425,6 @@ Bảng đầy đủ: `results/kaggle/01_metrics.csv` (mọi chỉ số), `04_vs_
 | [`results/kaggle_runs/`](results/kaggle_runs/) | Output 12 kernel Kaggle: `<baseline>-<noflows / flows>/` gồm `predictions/`, `framework_check/`, `tuning/params/`, `log/` (`b1t`, `b5t`), `versions.txt` (commit, version thư viện), `progress.csv` |
 | [`results/kaggle/`](results/kaggle/) | `00_sanity` tái lập · `01_metrics` · `02_rq1_delta` · `03_flows_effect` · `04_vs_b0rev` · `05_by_year` · `06_reversal_53` · `07_flows_pooled` · `08_tuning_effect` |
 | [`results/stepwise_b4t/`](results/stepwise_b4t/) | Dự báo và log của cách B |
+| [`src/flows_shift.py`](src/flows_shift.py), [`results/flows_shift/`](results/flows_shift/) | Mục 3.4: vintage Flows mới, đẳng thức ΔSply = In − Out, quan hệ Sply–Netflow, độ lệch phân phối từng đặc trưng |
 
 `framework_check/checks.csv` của hai kernel B2 đã được chạy lại bằng `check_framework.py` bản sửa (mục 1.4), để bỏ FAIL giả "max_samples = nan". Các kernel khác giữ nguyên output Kaggle.

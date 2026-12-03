@@ -1,0 +1,7 @@
+vintage,metric,segment,n_days,n_changed_vs_freeze,max_abs_change_btc,n_recomputed_after_48h,latest_status_time
+2026-12-03,FlowInExNtv,restated,3752,0,0.0,3752,2026-04-20 16:27:22.328285+00:00
+2026-12-03,FlowInExNtv,pit,144,0,0.0,0,2026-09-01 02:01:15.269709+00:00
+2026-12-03,FlowOutExNtv,restated,3752,0,0.0,3752,2026-04-20 16:24:47.535549+00:00
+2026-12-03,FlowOutExNtv,pit,144,0,0.0,0,2026-09-01 02:01:23.543579+00:00
+2026-12-03,SplyExNtv,restated,3752,0,0.0,3752,2026-04-20 16:24:27.718718+00:00
+2026-12-03,SplyExNtv,pit,144,0,0.0,0,2026-09-01 02:06:37.068581+00:00

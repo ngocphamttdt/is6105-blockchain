@@ -1,0 +1,14 @@
+{
+ "id": "vipham999/is6105-b0b3-flows",
+ "title": "is6105-b0b3-flows",
+ "code_file": "is6105-b0b3-flows.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "competition_sources": []
+}

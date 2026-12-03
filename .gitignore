@@ -25,3 +25,5 @@ pipeline/results/ablation/*.log
 pipeline/results/ablation/*/log/
 pipeline/results/shap/*.log
 pipeline/results/shap/shap_values/
+# File khoá tạm của Word / Excel khi đang mở tài liệu
+~$*

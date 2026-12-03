@@ -60,7 +60,7 @@ Trong ô thông số đầu tiên, đặt `BASELINES` là baseline của mình. 
 | `tables/` | Bảng E1: Δ, theo năm, so với luật đảo chiều |
 | `framework_check/checks.csv` | Kết quả kiểm theo evaluation framework (PASS / WARN / FAIL) |
 | `logs/{mã}.txt`, `progress.csv` | Log và số phút chạy của từng mô hình |
-| `b1t/` | Output của `b1t_tuning.py` |
+| `log/b1t_{config}/` | Log chọn tham số của `b1t` (chạy bằng `rerun_e1.run_b1t`, cùng 10 OHLCV và cùng cách bỏ Flows như các mô hình khác) |
 
 ## Quy ước
 
